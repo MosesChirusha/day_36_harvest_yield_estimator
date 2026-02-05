@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harvest Yield Estimator - Africa</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .info-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .info-card h2 {
+            color: #dc2626;
+            margin-bottom: 15px;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            color: #1e40af;
+            border-color: #3b82f6;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            color: #92400e;
+            border-color: #f59e0b;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border-color: #10b981;
+        }
+
+        .farm-setup {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .farm-setup h2 {
+            color: #dc2626;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #374151;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #dc2626;
+        }
+
+        .help-text {
+            font-size: 0.85em;
+            color: #6b7280;
+            margin-top: 5px;
+        }
+
+        .crop-selector {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .crop-selector h2 {
+            color: #dc2626;
+            margin-bottom: 20px;
+        }
+
+        .crop-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .crop-card {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #e5e7eb;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .crop-card:hover {
+            border-color: #dc2626;
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .crop-card.selected {
+            background: #dc2626;
+            color: white;
+            border-color: #991b1b;
+        }
+
+        .crop-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .crop-name {
+            font-weight: 600;
+        }
+
+        .results-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .results-section h2 {
+            color: #dc2626;
+            margin-bottom: 20px;
+        }
+
+        .yield-display {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .yield-value {
+            font-size: 4em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .yield-label {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #dc2626;
+        }
+
+        .metric-label {
+            font-size: 0.9em;
+            color: #6b7280;
+            margin-bottom: 5px;
+        }
+
+        .metric-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #dc2626;
+        }
+
+        .logistics-section {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .logistics-section h3 {
+            color: #92400e;
+            margin-bottom: 15px;
+        }
+
+        .logistics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .logistics-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .logistics-label {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 5px;
+        }
+
+        .logistics-value {
+            font-size: 1.3em;
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .tips-section {
+            background: #d1fae5;
+            border-left: 4px solid #10b981;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .tips-section h3 {
+            color: #065f46;
+            margin-bottom: 15px;
+        }
+
+        .tips-section ul {
+            margin-left: 20px;
+            color: #374151;
+        }
+
+        .tips-section li {
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1em;
+        }
+
+        .btn-primary {
+            background: #dc2626;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #991b1b;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .comparison-table th {
+            background: #f9fafb;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .comparison-table tr:hover {
+            background: #f9fafb;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .form-grid,
+            .crop-grid,
+            .metrics-grid,
+            .logistics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .yield-value {
+                font-size: 2.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Harvest Yield Estimator</h1>
+            <p>Plan your harvest logistics with accurate yield predictions for African crops</p>
+        </header>
+
+        <div class="info-card">
+            <h2>Why Estimate Harvest Yields?</h2>
+            <p>Accurate yield estimates help farmers plan transportation, storage, labor needs, and market sales. Poor planning leads to post-harvest losses of up to 40% in some African countries.</p>
+            <div class="alert alert-info" style="margin-top: 15px;">
+                <strong>Tip:</strong> This calculator uses average yields for good farming practices. Actual yields depend on rainfall, soil quality, pest management, and farming techniques.
+            </div>
+        </div>
+
+        <div class="farm-setup">
+            <h2>Farm Details</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="country">Country / Region</label>
+                    <select id="country" onchange="updateYieldFactors()">
+                        <option value="">Select country</option>
+                        <optgroup label="East Africa">
+                            <option value="KE">Kenya</option>
+                            <option value="TZ">Tanzania</option>
+                            <option value="UG">Uganda</option>
+                            <option value="RW">Rwanda</option>
+                            <option value="ET">Ethiopia</option>
+                        </optgroup>
+                        <optgroup label="West Africa">
+                            <option value="NG">Nigeria</option>
+                            <option value="GH">Ghana</option>
+                            <option value="BF">Burkina Faso</option>
+                            <option value="ML">Mali</option>
+                        </optgroup>
+                        <optgroup label="Southern Africa">
+                            <option value="ZA">South Africa</option>
+                            <option value="ZW">Zimbabwe</option>
+                            <option value="ZM">Zambia</option>
+                            <option value="MW">Malawi</option>
+                        </optgroup>
+                        <option value="OTHER">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="farmSize">Farm Size</label>
+                    <input type="number" id="farmSize" min="0.1" step="0.1" value="2" oninput="calculate()">
+                </div>
+
+                <div class="form-group">
+                    <label for="sizeUnit">Unit</label>
+                    <select id="sizeUnit" onchange="calculate()">
+                        <option value="hectares">Hectares (ha)</option>
+                        <option value="acres">Acres</option>
+                    </select>
+                    <span class="help-text">1 hectare = 2.47 acres</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="farmingType">Farming Type</label>
+                    <select id="farmingType" onchange="calculate()">
+                        <option value="rainfed">Rainfed</option>
+                        <option value="irrigated">Irrigated</option>
+                        <option value="mixed">Mixed (some irrigation)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="soilQuality">Soil Quality</label>
+                    <select id="soilQuality" onchange="calculate()">
+                        <option value="poor">Poor</option>
+                        <option value="average" selected>Average</option>
+                        <option value="good">Good</option>
+                        <option value="excellent">Excellent</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="fertilizer">Fertilizer Use</label>
+                    <select id="fertilizer" onchange="calculate()">
+                        <option value="none">None</option>
+                        <option value="organic">Organic only</option>
+                        <option value="minimal">Minimal chemical</option>
+                        <option value="recommended" selected>Recommended levels</option>
+                        <option value="intensive">Intensive</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="crop-selector">
+            <h2>Select Your Crop</h2>
+            <div class="crop-grid" id="cropGrid"></div>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 30px;">
+            <button class="btn-primary" onclick="calculate()" style="font-size: 1.2em; padding: 15px 40px;">
+                Calculate Harvest Estimate
+            </button>
+        </div>
+
+        <div class="results-section" id="resultsSection" style="display: none;">
+            <h2>Harvest Estimate Results</h2>
+            
+            <div class="yield-display">
+                <div class="yield-value" id="totalYield">0</div>
+                <div class="yield-label">Estimated Total Harvest (kg)</div>
+            </div>
+
+            <div id="statusAlert"></div>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-label">Yield per Hectare</div>
+                    <div class="metric-value" id="yieldPerHa">0 kg/ha</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Number of Bags (90kg)</div>
+                    <div class="metric-value" id="numBags">0</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Estimated Value</div>
+                    <div class="metric-value" id="estimatedValue">-</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Market Weight (tons)</div>
+                    <div class="metric-value" id="marketWeight">0</div>
+                </div>
+            </div>
+
+            <div class="logistics-section">
+                <h3>Logistics Planning</h3>
+                <div class="logistics-grid">
+                    <div class="logistics-item">
+                        <div class="logistics-label">Transport Needed</div>
+                        <div class="logistics-value" id="transportNeeded">0 trips</div>
+                        <span class="help-text">Based on 2-ton pickup truck</span>
+                    </div>
+                    <div class="logistics-item">
+                        <div class="logistics-label">Storage Space</div>
+                        <div class="logistics-value" id="storageSpace">0 m²</div>
+                        <span class="help-text">Warehouse area needed</span>
+                    </div>
+                    <div class="logistics-item">
+                        <div class="logistics-label">Harvest Labor</div>
+                        <div class="logistics-value" id="laborDays">0 person-days</div>
+                        <span class="help-text">Estimated labor requirement</span>
+                    </div>
+                    <div class="logistics-item">
+                        <div class="logistics-label">Processing Time</div>
+                        <div class="logistics-value" id="processingTime">0 days</div>
+                        <span class="help-text">Drying/sorting duration</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tips-section">
+                <h3>Recommendations to Maximize Your Yield</h3>
+                <ul id="recommendationsList"></ul>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <h3 style="color: #374151; margin-bottom: 15px;">📋 Regional Yield Comparison</h3>
+                <table class="comparison-table" id="comparisonTable"></table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // African crop yield data (kg per hectare - average conditions)
+        const CROPS = [
+            { id: 'maize', name: 'Maize/Corn', icon: '🌽', baseYield: 2500, price: 30, harvestDays: 3 },
+            { id: 'rice', name: 'Rice', icon: '🌾', baseYield: 3000, price: 45, harvestDays: 4 },
+            { id: 'wheat', name: 'Wheat', icon: '🌾', baseYield: 2000, price: 35, harvestDays: 3 },
+            { id: 'sorghum', name: 'Sorghum', icon: '🌾', baseYield: 1800, price: 25, harvestDays: 2 },
+            { id: 'millet', name: 'Millet', icon: '🌾', baseYield: 1500, price: 28, harvestDays: 2 },
+            { id: 'beans', name: 'Beans', icon: '🫘', baseYield: 1200, price: 80, harvestDays: 2 },
+            { id: 'groundnuts', name: 'Groundnuts', icon: '🥜', baseYield: 1400, price: 60, harvestDays: 3 },
+            { id: 'cassava', name: 'Cassava', icon: '🍠', baseYield: 12000, price: 15, harvestDays: 5 },
+            { id: 'sweet_potato', name: 'Sweet Potato', icon: '🍠', baseYield: 8000, price: 20, harvestDays: 3 },
+            { id: 'potatoes', name: 'Irish Potatoes', icon: '🥔', baseYield: 15000, price: 25, harvestDays: 4 },
+            { id: 'tomatoes', name: 'Tomatoes', icon: '🍅', baseYield: 25000, price: 40, harvestDays: 10 },
+            { id: 'onions', name: 'Onions', icon: '🧅', baseYield: 18000, price: 35, harvestDays: 5 },
+            { id: 'cabbage', name: 'Cabbage', icon: '🥬', baseYield: 30000, price: 20, harvestDays: 8 },
+            { id: 'coffee', name: 'Coffee', icon: '☕', baseYield: 800, price: 200, harvestDays: 15 },
+            { id: 'tea', name: 'Tea', icon: '🍵', baseYield: 2000, price: 150, harvestDays: 20 },
+            { id: 'sugarcane', name: 'Sugarcane', icon: '🎋', baseYield: 60000, price: 8, harvestDays: 12 }
+        ];
+
+        // Yield adjustment factors
+        const FACTORS = {
+            farmingType: {
+                rainfed: 1.0,
+                mixed: 1.2,
+                irrigated: 1.5
+            },
+            soilQuality: {
+                poor: 0.6,
+                average: 1.0,
+                good: 1.3,
+                excellent: 1.6
+            },
+            fertilizer: {
+                none: 0.7,
+                organic: 0.9,
+                minimal: 1.0,
+                recommended: 1.2,
+                intensive: 1.4
+            }
+        };
+
+        let selectedCrop = null;
+
+        function initializeCrops() {
+            const grid = document.getElementById('cropGrid');
+            grid.innerHTML = CROPS.map(crop => `
+                <div class="crop-card ${selectedCrop?.id === crop.id ? 'selected' : ''}" 
+                     onclick="selectCrop('${crop.id}')">
+                    <div class="crop-icon">${crop.icon}</div>
+                    <div class="crop-name">${crop.name}</div>
+                </div>
+            `).join('');
+        }
+
+        function selectCrop(cropId) {
+            selectedCrop = CROPS.find(c => c.id === cropId);
+            initializeCrops();
+        }
+
+        function updateYieldFactors() {
+            const country = document.getElementById('country').value;
+            // Could add country-specific yield adjustments here
+            calculate();
+        }
+
+        function calculate() {
+            if (!selectedCrop) {
+                alert('Please select a crop first!');
+                return;
+            }
+
+            // Get inputs
+            let farmSize = parseFloat(document.getElementById('farmSize').value) || 0;
+            const sizeUnit = document.getElementById('sizeUnit').value;
+            const farmingType = document.getElementById('farmingType').value;
+            const soilQuality = document.getElementById('soilQuality').value;
+            const fertilizer = document.getElementById('fertilizer').value;
+
+            // Convert to hectares if needed
+            if (sizeUnit === 'acres') {
+                farmSize = farmSize / 2.47;
+            }
+
+            // Calculate adjusted yield
+            const baseYield = selectedCrop.baseYield;
+            const farmingFactor = FACTORS.farmingType[farmingType];
+            const soilFactor = FACTORS.soilQuality[soilQuality];
+            const fertilizerFactor = FACTORS.fertilizer[fertilizer];
+
+            const yieldPerHa = baseYield * farmingFactor * soilFactor * fertilizerFactor;
+            const totalYield = yieldPerHa * farmSize;
+
+            displayResults(totalYield, yieldPerHa, farmSize);
+        }
+
+        function displayResults(totalYield, yieldPerHa, farmSizeHa) {
+            document.getElementById('resultsSection').style.display = 'block';
+            
+            // Main yield display
+            document.getElementById('totalYield').textContent = totalYield.toFixed(0);
+            
+            // Metrics
+            document.getElementById('yieldPerHa').textContent = yieldPerHa.toFixed(0) + ' kg/ha';
+            
+            const numBags = Math.ceil(totalYield / 90); // Standard 90kg bags
+            document.getElementById('numBags').textContent = numBags.toLocaleString();
+            
+            const tons = (totalYield / 1000).toFixed(2);
+            document.getElementById('marketWeight').textContent = tons + ' tons';
+            
+            // Estimated value
+            const currency = getCurrency();
+            const value = totalYield * selectedCrop.price;
+            document.getElementById('estimatedValue').textContent = 
+                `${currency} ${value.toLocaleString()}`;
+
+            // Status alert
+            const statusDiv = document.getElementById('statusAlert');
+            const avgYield = selectedCrop.baseYield;
+            if (yieldPerHa >= avgYield * 1.3) {
+                statusDiv.innerHTML = `<div class="alert alert-success"><strong>🌟 Excellent!</strong> Your estimated yield is ${((yieldPerHa/avgYield - 1) * 100).toFixed(0)}% above average for ${selectedCrop.name}.</div>`;
+            } else if (yieldPerHa >= avgYield * 0.8) {
+                statusDiv.innerHTML = `<div class="alert alert-info"><strong>✓ Good!</strong> Your estimated yield is close to the average for ${selectedCrop.name}.</div>`;
+            } else {
+                statusDiv.innerHTML = `<div class="alert alert-warning"><strong>⚠️ Below Average</strong> Your yield estimate is ${((1 - yieldPerHa/avgYield) * 100).toFixed(0)}% below average. See recommendations below.</div>`;
+            }
+
+            // Logistics
+            const transportTrips = Math.ceil(totalYield / 2000); // 2-ton truck
+            document.getElementById('transportNeeded').textContent = transportTrips + ' trips';
+
+            const storageArea = Math.ceil(totalYield / 200); // 200kg per m²
+            document.getElementById('storageSpace').textContent = storageArea + ' m²';
+
+            const laborDays = Math.ceil(farmSizeHa * selectedCrop.harvestDays);
+            document.getElementById('laborDays').textContent = laborDays;
+
+            const processingDays = Math.ceil(selectedCrop.harvestDays / 2);
+            document.getElementById('processingTime').textContent = processingDays + ' days';
+
+            // Recommendations
+            generateRecommendations();
+
+            // Comparison table
+            generateComparisonTable(yieldPerHa);
+
+            // Scroll to results
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function getCurrency() {
+            const country = document.getElementById('country').value;
+            const currencies = {
+                KE: 'KES', TZ: 'TZS', UG: 'UGX', RW: 'RWF', ET: 'ETB',
+                NG: 'NGN', GH: 'GHS', BF: 'XOF', ML: 'XOF',
+                ZA: 'ZAR', ZW: 'USD', ZM: 'ZMW', MW: 'MWK'
+            };
+            return currencies[country] || 'USD';
+        }
+
+        function generateRecommendations() {
+            const recommendations = [];
+            const farmingType = document.getElementById('farmingType').value;
+            const soilQuality = document.getElementById('soilQuality').value;
+            const fertilizer = document.getElementById('fertilizer').value;
+
+            if (farmingType === 'rainfed') {
+                recommendations.push('Consider installing drip irrigation to increase yields by up to 50%');
+            }
+
+            if (soilQuality === 'poor' || soilQuality === 'average') {
+                recommendations.push('Improve soil health through composting, crop rotation, and cover crops');
+            }
+
+            if (fertilizer === 'none' || fertilizer === 'organic') {
+                recommendations.push('Apply recommended NPK fertilizer levels to boost yields by 20-40%');
+            }
+
+            recommendations.push(`Plant ${selectedCrop.name} at optimal density for your region`);
+            recommendations.push('Use certified seeds for better germination and disease resistance');
+            recommendations.push('Implement integrated pest management to reduce crop losses');
+            recommendations.push('Harvest at the right maturity stage to minimize post-harvest losses');
+
+            const recList = document.getElementById('recommendationsList');
+            recList.innerHTML = recommendations.map(rec => `<li>${rec}</li>`).join('');
+        }
+
+        function generateComparisonTable(yourYield) {
+            const scenarios = [
+                { name: 'Your Estimate', yield: yourYield, className: 'your-yield' },
+                { name: 'Poor Conditions', yield: selectedCrop.baseYield * 0.6, className: '' },
+                { name: 'Average Conditions', yield: selectedCrop.baseYield, className: '' },
+                { name: 'Good Conditions', yield: selectedCrop.baseYield * 1.3, className: '' },
+                { name: 'Excellent Conditions', yield: selectedCrop.baseYield * 1.8, className: '' }
+            ];
+
+            const table = document.getElementById('comparisonTable');
+            table.innerHTML = `
+                <thead>
+                    <tr>
+                        <th>Scenario</th>
+                        <th>Yield (kg/ha)</th>
+                        <th>Total Harvest</th>
+                        <th>Difference</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${scenarios.map(scenario => {
+                        const farmSize = parseFloat(document.getElementById('farmSize').value) || 2;
+                        const sizeUnit = document.getElementById('sizeUnit').value;
+                        const farmSizeHa = sizeUnit === 'acres' ? farmSize / 2.47 : farmSize;
+                        const total = scenario.yield * farmSizeHa;
+                        const diff = ((scenario.yield / yourYield - 1) * 100).toFixed(0);
+                        const diffText = diff > 0 ? `+${diff}%` : `${diff}%`;
+                        const style = scenario.className === 'your-yield' ? 'background: #fef3c7; font-weight: bold;' : '';
+                        
+                        return `
+                            <tr style="${style}">
+                                <td>${scenario.name}</td>
+                                <td>${scenario.yield.toFixed(0)}</td>
+                                <td>${total.toFixed(0)} kg</td>
+                                <td>${scenario.name === 'Your Estimate' ? '-' : diffText}</td>
+                            </tr>
+                        `;
+                    }).join('')}
+                </tbody>
+            `;
+        }
+
+        // Initialize
+        initializeCrops();
+        selectCrop('maize'); // Default selection
+    </script>
+</body>
+</html>
